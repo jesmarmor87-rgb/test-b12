@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Motor Bravo 12 — Batería de Preguntas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Mejoras sutiles de accesibilidad y desplazamiento */
+    html {
+      scroll-behavior: smooth;
+    }
+    .option-card {
+      transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+  <!-- Cabecera principal -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm shrink-0">
+            B12
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Test Motor Bravo 12
+            </h1>
+            <p class="text-xs text-slate-500">
+              Batería de preguntas · D. Celestino · <span id="total-bank-count" class="font-semibold text-slate-700">131</span> preguntas
+            </p>
+          </div>
+        </div>
+
+        <!-- Contadores rápidos -->
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <span id="badge-correct" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span>✓</span>
+            <span id="score-correct">0</span>
+          </span>
+          <span id="badge-wrong" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+            <span>✕</span>
+            <span id="score-wrong">0</span>
+          </span>
+          <span id="badge-answered" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
+            <span id="score-answered">0</span>/<span id="score-total">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="mt-3">
+        <div class="flex justify-between items-center text-[11px] font-medium text-slate-500 mb-1">
+          <span id="progress-label">Pregunta 1 de 131</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Controles de configuración del test -->
+  <section class="max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Selector por Unidad / Sección -->
+        <div>
+          <label for="unit-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Unidad o sección
+          </label>
+          <select id="unit-select" class="w-full rounded-xl border border-slate-300 bg-slate-50 hover:bg-white focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition">
+            <!-- Rellenado dinámicamente -->
+          </select>
+        </div>
+
+        <!-- Selector de Modo: Estudio vs Examen -->
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Modo de práctica
+          </span>
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="mode-study-btn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm">
+              <span>📖</span>
+              <span>Estudio</span>
+            </button>
+            <button id="mode-exam-btn" type="button" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+              <span>📝</span>
+              <span>Examen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones de mezcla, reinicio y navegación rápida -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shuffle-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+            <span>🔀</span>
+            <span>Mezclar preguntas</span>
+          </button>
+          <button id="reset-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+            <span>↺</span>
+            <span>Restablecer</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="toggle-grid-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition">
+            <span>⊞</span>
+            <span>Mapa de preguntas</span>
+          </button>
+          <button id="finish-exam-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+            <span>✓</span>
+            <span>Corregir examen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mapa colapsable de preguntas -->
+      <div id="question-grid-panel" class="hidden pt-3 border-t border-slate-100">
+        <p class="text-xs text-slate-500 mb-2">Salta directamente a cualquier pregunta del conjunto actual:</p>
+        <div id="question-grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5 max-h-48 overflow-y-auto p-1">
+          <!-- Botones generados por JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Área principal del test -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Aviso de estado / mensajes -->
+    <div id="status-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border"></div>
+
+    <!-- Tarjeta de pregunta activa -->
+    <article id="question-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="question-unit-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          UA 01 DESCRIPCION
+        </span>
+        <span id="question-number-badge" class="text-xs font-semibold text-slate-500">
+          Pregunta #1
+        </span>
+      </div>
+
+      <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+        Cargando pregunta...
+      </h2>
+
+      <!-- Opciones de respuesta -->
+      <div id="options-container" class="space-y-3">
+        <!-- Opciones generadas dinámicamente -->
+      </div>
+
+      <!-- Retroalimentación inmediata (Modo Estudio) -->
+      <div id="study-feedback" class="hidden rounded-2xl p-4 border text-sm">
+        <!-- Rellenado en modo estudio -->
+      </div>
+
+      <!-- Barra de navegación anterior / siguiente -->
+      <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+        <button id="prev-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 transition">
+          <span>←</span>
+          <span>Anterior</span>
+        </button>
+
+        <div class="text-xs font-medium text-slate-400 hidden sm:block" id="mode-helper-text">
+          Modo Estudio: corrección inmediata
+        </div>
+
+        <button id="next-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm transition">
+          <span>Siguiente</span>
+          <span>→</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- Panel de resultados (Modo Examen corregido) -->
+    <section id="exam-results-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+            Resultados del examen
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Evaluación completada</h2>
+          <p id="results-subtitle" class="text-sm text-slate-500 mt-0.5"></p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div id="results-percent" class="text-3xl font-extrabold text-blue-600">0%</div>
+            <div id="results-fraction" class="text-xs font-semibold text-slate-500">0 / 0 aciertos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas resumen -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+          <div class="text-xs font-semibold text-emerald-700 uppercase">Aciertos</div>
+          <div id="res-correct" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+        </div>
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4">
+          <div class="text-xs font-semibold text-rose-700 uppercase">Errores</div>
+          <div id="res-wrong" class="text-2xl font-extrabold text-rose-800 mt-1">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4">
+          <div class="text-xs font-semibold text-slate-600 uppercase">Sin responder</div>
+          <div id="res-unanswered" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Botones de repaso -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="review-errors-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          <span>🔍</span>
+          <span>Repasar solo fallos (<span id="errors-count-label">0</span>)</span>
+        </button>
+        <button id="back-to-test-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <span>↩</span>
+          <span>Volver a las preguntas</span>
+        </button>
+      </div>
+
+      <!-- Desglose de fallos -->
+      <div id="mistakes-list" class="space-y-4">
+        <!-- Rellenado dinámicamente -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+    Batería de preguntas Bravo 12 · D. Celestino — Herramienta interactiva de estudio y repaso.
+  </footer>
+
+  <script>
+    /**
+     * Base de datos completa de las 131 preguntas extraídas de
+     * "Batería de preguntas Bravo 12 D. Celestino.txt".
+     */
+    const QUESTIONS_BANK = [
+      // UA 01 DESCRIPCION (1 - 5)
+      {
+        id: 1,
+        unit: "UA 01 DESCRIPCION",
+        text: "Cuales son las caracteristicas tecnicas del motor.",
+        options: {
+          A: 'De 4 T,12 cilindros en "V",4500kw potencia a 900 rpm,28cm diametro piston,30cm carrera, 2 enfriadores aire de carga,relacion de compresion 13:1,cilindrada total de 220litros ,inyeccion mediante bomba-inyectora individual,arranque por medio de 2 motores neumaticos,marcha en vacio de 350rpm.',
+          B: 'De 4 T,12 cilindros en "V",4500kw potencia a 900 rpm,28cm diametro piston,30cm carrera, 1 enfriador aire de carga,relacion de compresion 13:1,cilindrada total de 222litros ,inyeccion mediante bomba-inyectora individual,arranque por medio de 2 motores neumaticos,marcha en vacio de 300rpm.',
+          C: 'De 4 T,12 cilindros en "V",4550kw potencia a 900 rpm,25cm diametro piston,30cm carrera, 1 enfriador aire de carga,relacion de compresion 12:1,cilindrada total de 222litros ,inyeccion mediante bomba-inyectora individual,arranque por medio de 2 motores neumaticos,marcha en vacio de 350rpm.',
+          D: 'De 4 T,12 cilindros en "V",4500kw potencia a 1000 rpm,25cm diametro piston,30cm carrera, 1 enfriador aire de carga,relacion de compresion 13:1,cilindrada total de 220litros ,inyeccion mediante bomba-inyectora individual,arranque por medio de 2 motores neumaticos,marcha en vacio de 300rpm.'
+        },
+        answer: "B"
+      },
+      {
+        id: 2,
+        unit: "UA 01 DESCRIPCION",
+        text: "Donde esta situado el extremo delantero del motor.",
+        options: {
+          A: "En el lado salida potencia del motor.",
+          B: "En el lado contrario al de salida potencia del motor.",
+          C: "Debajo de las turbosoplantes.",
+          D: "En el lado de las turbosoplantes."
+        },
+        answer: "B"
+      },
+      {
+        id: 3,
+        unit: "UA 01 DESCRIPCION",
+        text: "Donde esta situado el extremo trasero del motor.",
+        options: {
+          A: "En el lado salida potencia del motor y debajo de las turbosoplantes.",
+          B: "En el lado contrario al de salida potencia del motor.",
+          C: "Debajo de las turbosoplantes.",
+          D: "En el lado de los enfriadores de aceite y bombas acopladas del motor."
+        },
+        answer: "A"
+      },
+      {
+        id: 4,
+        unit: "UA 01 DESCRIPCION",
+        text: "Las válvulas de admisión en el lado derecho están dispuestas mirando al extremo delantero, y en el lado izquierdo mirando al extremo trasero.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 5,
+        unit: "UA 01 DESCRIPCION",
+        text: "Donde esta situado el cilindro 11 en el motor.",
+        options: {
+          A: "Mirando al motor desde el extremo delantero es el primero de mi derecha.",
+          B: "Mirando al motor desde el extremo delantero es el primero de mi izquierda.",
+          C: "Mirando al motor desde el extremo trasero es el primero de mi derecha.",
+          D: "Mirando al motor desde el extremo trasero es el primero de mi izquierda."
+        },
+        answer: "C"
+      },
+
+      // UA 02 ELEMENTOS ESTATICOS (6 - 24)
+      {
+        id: 6,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Cuales son los principales elementos estaticos del motor.",
+        options: {
+          A: "Los lementos de cierre y los relacionados con los gases de escape.",
+          B: "Elementos estructurales,los relacionados con los gases de escape y con los fluidos operativos.",
+          C: "Elementos estructurales,elementos de cierre,los relacionados con el intercambiador de gases y con los fluidos operativos.",
+          D: "Elementos estructurales,elementos de cierre,los relacionados con los gases de escape, los relacionados con el combustible y con los fluidos operativos."
+        },
+        answer: "C"
+      },
+      {
+        id: 7,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "El bloque del motor se encarga de sustentar elementos del motor tales como el eje del cigüeñal, los cilindros,los colectores de escape, los árboles de levas, o el tren de engranajes.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 8,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "De que estan fabricadas las camisas de los cilindros del motor.",
+        options: {
+          A: "En acero de alta resistencia.",
+          B: "Están fabricadas en fundición centrifugada de acero de alta resistencia, endurecidas por conducción.",
+          C: "En acero de alta resistencia mediante el sistema de centrifugación y endurecidas al carbono.",
+          D: "Están fabricadas en fundición centrifugada de acero de alta resistencia, endurecidas por inducción."
+        },
+        answer: "D"
+      },
+      {
+        id: 9,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "De que disponen las camisas para garantizar la estanqueidad entre estas y el bloque de cilindros.",
+        options: {
+          A: "De 4 juntas tóricas,uno en la parte superior y tres en la inferior.",
+          B: "De tres juntas anulares de acero en la parte inferior.",
+          C: "De 3 juntas tóricas,uno en la parte superior y dos en la inferior.",
+          D: "De 4 juntas tóricas en la inferior."
+        },
+        answer: "A"
+      },
+      {
+        id: 10,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Cerca de la parte superior de las camisas la cámara de agua se estrecha, aumentando la velocidad de circulación y mejorando la refrigeración.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 11,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Que misión tiene el aro postizo trococonico que lleva la camisa en su parte superior interna.",
+        options: {
+          A: "Su funcion es evitar la formacion de carbonilla en la parte alta de la camisa producida por las malas combustiones.",
+          B: "Su funcion es favorecer un calentamiento uniforme durante las combustiones.",
+          C: "Su función es rascar la carbonilla que se pueda acumular en la cabeza del piston.",
+          D: "Lleva dos aros postizos a media luna cuya misión es estanqueizar los gases de escape entre la camisa y la culata."
+        },
+        answer: "C"
+      },
+      {
+        id: 12,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Que elemento se encarga de cerrar la cámara de combustión por arriva.",
+        options: {
+          A: "La junta de culata.",
+          B: "La culata,la camisa y la junta de culata.",
+          C: "La culata y la camisa.",
+          D: "La culata."
+        },
+        answer: "D"
+      },
+      {
+        id: 13,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Cada culata está sujeta al bloque de cilindros por seis espárragos y seis tuercas que deben ser apretadas siguiendo las especificaciones del fabricante.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 14,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Sobre cada culata tenemos.",
+        options: {
+          A: "Los accionamientos de las válvulas,bomba inyector,canales de refrigeración,dos valvulas de admisión y dos valvulas de escape.",
+          B: "Los accionamientos de las válvulas,bomba inyector en el centro,dos valvulas de admisión y dos valvulas de escape.",
+          C: "La bomba inyector en el centro,canales de refrigeración,dos valvulas de admisión y dos valvulas de escape.",
+          D: "Las válvulas valvulas de admisión y escape,la bomba inyector,los canales de refrigeración y los balancines."
+        },
+        answer: "A"
+      },
+      {
+        id: 15,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Como se consiguie la estanqueidad en la culata.",
+        options: {
+          A: "Por medio de un anillo de goma.",
+          B: "Por medio de una junta situada debajo de la culata.",
+          C: "Por medio de una junta de acero, situada entre la brida de la camisa de cilindro y la culata.",
+          D: "La estanqueidad se hace a hueso entre la brida de la camisa de cilindro y la culata."
+        },
+        answer: "C"
+      },
+      {
+        id: 16,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Como se consiguie estanqueizar las conexiones de agua,aceite y aire entre la culata y el bloque de cilindros .",
+        options: {
+          A: "Por medio de unos anillos toricos de goma.",
+          B: "No es necesario porque las conexiones de los fluidos son externas.",
+          C: "Por medio de unos anillos toricos de hierro dulce.",
+          D: "Por medio de unas gomas de forma ovalada."
+        },
+        answer: "A"
+      },
+      {
+        id: 17,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "El sistema de rotocap esta instalado en.",
+        options: {
+          A: "En las dos valvulas de escape.",
+          B: "Las dos valvulas de admisión y en las dos de escape.",
+          C: "En las dos válvulas de admisión.",
+          D: "Las válvulas no lleva sistema de rotocap."
+        },
+        answer: "B"
+      },
+      {
+        id: 18,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Como se controla el nivel de aceite en el carter del motor.",
+        options: {
+          A: "Mediante un flotador que indica el nivel y genera una alarma si éste no es suficiente.",
+          B: "Mediante un flotador con contactos vimetálicos y genera una alarma si éste no es suficiente.",
+          C: "Mediante un flotador macanico que indica el nivel y genera una alarma si éste no es suficiente.",
+          D: "Mediante un flotador con contactos metálicos que indica el nivel y genera una alarma si éste no es suficiente."
+        },
+        answer: "D"
+      },
+      {
+        id: 19,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Que ocurriria si el nivel de aceite en el carter del motor estubiera por encima del nivel máximo.",
+        options: {
+          A: "Podria llegar al cigüeñal pero sin efectos secundarios importantes excepto un mallor consumo del mismo.",
+          B: "Podria llegar al cigüeñal y producirse burbujas de aire en el aceite disminuyendo las propiedades del lubricante.",
+          C: "Podria llegar al cigüeñal y producirse burbujas de aire en el aceite reduciendo la calidad de la lubricación.",
+          D: "Podria llegar al cigüeñal y producirse bolsas de aire en el aceite y no garantizar una lubricación adecuada."
+        },
+        answer: "C"
+      },
+      {
+        id: 20,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Porque razon principal podria aumentar la presion en el carter del motor",
+        options: {
+          A: "En el caso de que tengamos daños en algún pistón o en los aros.",
+          B: "En el caso de que tengamos daños en algún pistón.",
+          C: "En el caso de que tengamos daños en la camisa.",
+          D: "En el caso de que tengamos daños en la junta de culata."
+        },
+        answer: "A"
+      },
+      {
+        id: 21,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Cuantas valvulas de seguridad del carter lleva el motor,en que lado estan instaladas y a que presión se activan.",
+        options: {
+          A: "Al llevar el visatron y los atmosfericos no son necesarias.",
+          B: "Son 5 valvulas de seguridad en el lado derecho y saltan a 7KPa.",
+          C: "Son 4 valvulas de seguridad en el lado izquierdo y saltan a 0,07kg/cm2.",
+          D: "Son 3 valvulas de seguridad en el lado derecho y saltan a 7KPa."
+        },
+        answer: "B"
+      },
+      {
+        id: 22,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "Que accesorios mueve el tren de engranajes posterior.",
+        options: {
+          A: "Los dos ejes de lebas a traves de dos ruedas intermedias.",
+          B: "Las bombas de agua tratada,agua salada y bomba de aceite a traves de 2 ruedas intermedias.",
+          C: "Los dos ejes de lebas a traves de tres ruedas intermedias.",
+          D: "Las bombas de agua tratada,agua salada y bomba de aceite a traves de 4 ruedas intermedias."
+        },
+        answer: "C"
+      },
+      {
+        id: 23,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "La caja de engranajes delantera soporta al tren de engranajes delantero, que se encarga de transmitir el movimiento a la bomba de aceite,a las dos bombas de agua y de alimentación de combustible.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 24,
+        unit: "UA 02 ELEMENTOS ESTATICOS",
+        text: "La caja de engranajes trasera soporta al tren de engranajes trasero, que se encarga de transmitir el movimiento del cigüeñal a los dos ejes de levas y al tacometro de RPM.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+
+      // UA 03 TREN ALTERNATIVO (25 - 31)
+      {
+        id: 25,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "Que elemento es el responsable de transformar el movimiento alternativo longitudinal en el movimiento giratorio del eje del motor.",
+        options: {
+          A: "La biela.",
+          B: "El cigueñal.",
+          C: "El piston.",
+          D: "El piston y el cigueñal."
+        },
+        answer: "B"
+      },
+      {
+        id: 26,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "Como se realiza la compensación de masas en el eje cigueñal.",
+        options: {
+          A: "Soldando un contrapeso al cigüeñal por cada cilindro.",
+          B: "Atornillando un contrapeso al cigüeñal por cada cilindro.",
+          C: "Soldando un contrapeso al cigüeñal cada dos cilindros.",
+          D: "Atornillando un contrapeso al cigüeñal cada dos cilindros."
+        },
+        answer: "B"
+      },
+      {
+        id: 27,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "El cigüeñal está apoyado en seis cojinetes y el empuje axial es compensado por dos placas semicirculares de aluminio situadas en las ranuras de cada lado del alojamiento del cojinete trasero.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 28,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "El lado del cigueñal que esta en el tren de engranajes trasero, en su pletina, va acoplado el volante de inercia y el acoplamiento con el eje propulsor.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 29,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "En el piston del motor.",
+        options: {
+          A: "Se encuentran alojados 3 aros,2 en la cabeza y 1 en la falda.",
+          B: "Se encuentran alojados 4 aros,2 en la cabeza y 2 en la falda.",
+          C: "Se encuentran alojados 4 aros,3 en la cabeza y 1 en la falda.",
+          D: "Se encuentran alojados 5 aros,3 en la cabeza y 2 en la falda."
+        },
+        answer: "B"
+      },
+      {
+        id: 30,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "En el piston del motor.",
+        options: {
+          A: "Los 3 aros superiores proporcionan la estanqueidad de los gases de la combustión.",
+          B: "Los 4 aros superiores proporcionan la estanqueidad de los gases de la combustión.",
+          C: "Los dos aros inferiores se ocupan del control de aceite.",
+          D: "El ultimo aro de la falda es el que se ocupa del control de aceite."
+        },
+        answer: "A"
+      },
+      {
+        id: 31,
+        unit: "UA 03 TREN ALTERNATIVO",
+        text: "Las tapas de los cojinetes están sujetas a la biela mediante cuatro pernos y tuercas apretadas a un par específico y en un orden concreto.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+
+      // UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO (32 - 42)
+      {
+        id: 32,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "Cuantos conjuntos de elementos acciona el eje de levas.",
+        options: {
+          A: "Tres conjuntos, valvulas de admision, valvulas de escape y la bomba-inyector.",
+          B: "Cuatro conjuntos, valvulas de admision, valvulas de escape,la bomba-inyector y el solape.",
+          C: "Dos conjuntos, valvulas de admision y valvulas de escape.",
+          D: "Un conjunto, las valvulas."
+        },
+        answer: "A"
+      },
+      {
+        id: 33,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "En cuantos cojinetes se apoya eje de levas.",
+        options: {
+          A: "En 5 cojinetes.",
+          B: "En 7 cojinetes.",
+          C: "En 8 cojinetes.",
+          D: "En 6 cojinetes."
+        },
+        answer: "B"
+      },
+      {
+        id: 34,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "En el eje de levas cada grupo de levas se compone de tres levas y la forma de cada leva determina el tiempo de actividad de cada elemento.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 35,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "Los ejes de levas.",
+        options: {
+          A: "El empuje axial es compensado por dos cojinetes de rodillos.",
+          B: "El empuje axial es compensado por dos placas semicirculares de acero.",
+          C: "Son reemplazables a traves de orificios en el bloque.",
+          D: "Cada eje se compone de tres ejes de dos grupos de levas cada uno."
+        },
+        answer: "C"
+      },
+      {
+        id: 36,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "Los ejes de levas. (Segunda pregunta idéntica en el archivo)",
+        options: {
+          A: "El empuje axial es compensado por dos cojinetes de rodillos.",
+          B: "El empuje axial es compensado por dos placas semicirculares de acero.",
+          C: "Son reemplazables a traves de orificios en el bloque.",
+          D: "Cada eje se compone de tres ejes de dos grupos de levas cada uno."
+        },
+        answer: "C"
+      },
+      {
+        id: 37,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "En el tiempo de combustion-expansion.",
+        options: {
+          A: "La valvulas de admision estan cerradas y la bomba inyectora inyectando combustible.",
+          B: "Las valvulas de escape estan cerradas y la bomba inyectora inyectando combustible.",
+          C: "Las valvulas se encuentran en solape o cruce de valvulas.",
+          D: "Las valvulas de admisión y escape estan cerradas y la bomba inyectora inyectando combustible."
+        },
+        answer: "C"
+      },
+      {
+        id: 38,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "De que partes esta formado un empujador.",
+        options: {
+          A: "De una rueda que apoya en la leva y una cazoleta esferica.",
+          B: "De un taque y una varilla de empuje.",
+          C: "De una cazoleta esferica y una varilla de empuje.",
+          D: "De una varilla empujadora y un camon."
+        },
+        answer: "B"
+      },
+      {
+        id: 39,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "El valancion de admision es mas robusto que el de escape.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 40,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "En relación a las valvulas de admision y escape.",
+        options: {
+          A: "Las dos valvulas de escape son las que llevan girador de valvulas.",
+          B: "Disponen de 2 asientos postizos,4 guias de valvulas postizas,resortes y 2 giradores de valvulas.",
+          C: "Dos son de admision y dos de escape.",
+          D: "Disponen de 4 asientos postizos,4 guias de valvulas postizas,resortes y 4 giradores de valvulas."
+        },
+        answer: "D"
+      },
+      {
+        id: 41,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "Cual es la funcion del girador de valvulas (rotocap).",
+        options: {
+          A: "Reducir la formación de carbonilla y el desgaste en el asiento de la valvula.",
+          B: "Girar las dos valvulas de escape cada vez que estas se habren.",
+          C: "Gira la valvula cada vez que se habre.",
+          D: "Girar las dos valvulas de admisión cada vez que estas se habren."
+        },
+        answer: "C"
+      },
+      {
+        id: 42,
+        unit: "UA 04 ARBOL DE LEVAS Y ACCIONAMIENTO",
+        text: "Las levas sincronizan el momento de la inyeccion con la apertura de las valvulas y la cantidad de combustible inyectado lo controla la cremayera que es accionada por el regulador.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+
+      // UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE (43 - 51)
+      {
+        id: 43,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "El tren de engranajes delantero se compone de las siguientes ruedas dentadas de accionamiento.",
+        options: {
+          A: "Una del cigueñal,dos intermedias,una bomba agua tratada,una bomba aceite y una bomba agua salada.",
+          B: "Una del cigueñal,dos intermedias,dos bombas agua tratada,una bomba aceite y una bomba agua salada.",
+          C: "Una del cigueñal,cuatro intermedias,dos ejes de levas.",
+          D: "Una del cigueñal,tres intermedias,dos ejes de levas."
+        },
+        answer: "B"
+      },
+      {
+        id: 44,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "El tren de engranajes trasero se compone de las siguientes ruedas dentadas de accionamiento.",
+        options: {
+          A: "Una del cigueñal,dos intermedias,una bomba agua tratada,una bomba aceite y una bomba agua salada.",
+          B: "Una del cigueñal,dos intermedias,dos bombas agua tratada,una bomba aceite y una bomba agua salada.",
+          C: "Una del cigueñal,cuatro intermedias,dos ejes de levas.",
+          D: "Una del cigueñal,tres intermedias,dos ejes de levas."
+        },
+        answer: "C"
+      },
+      {
+        id: 45,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "En el tren de engranajes delantero todos los engranajes están soportados por cojinetes en los extremos de sus ejes, excepto el que acciona la bomba de aceite que está soportado por la propia bomba.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 46,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "De que elemento del motor hablamos cuya función es acumular energía en forma de inercia durante la carrera activa del pistón (combustión y expansión) y la suministra para realizar el resto de los tiempos.",
+        options: {
+          A: "El volante.",
+          B: "El amortiguador.",
+          C: "El turbo-compresor.",
+          D: "El volante y el amostiguador de vibraciones."
+        },
+        answer: "A"
+      },
+      {
+        id: 47,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "De cuantos dientes consta el volante dentado del volante de inercia.",
+        options: {
+          A: "De 245.",
+          B: "De 255.",
+          C: "De 165.",
+          D: "El volante del Bravo-12 carece de volante dentado."
+        },
+        answer: "B"
+      },
+      {
+        id: 48,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "De que elemento del motor hablamos cuya función es reducir las vibraciones torsionales que se puedan producir en el cigüeñal.",
+        options: {
+          A: "El volante.",
+          B: "El amortiguador .",
+          C: "El turbo-compresor.",
+          D: "El volante y el amostiguador de vibraciones."
+        },
+        answer: "B"
+      },
+      {
+        id: 49,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "El amortiguador tiene un peso de 496kg,va instalado en la parte delantera del motor,va instalado doble,va protegido con una rejilla y no es visible a simple vista.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 50,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "El virador permite girar el motor para hacer mantenimientos, la velocidad a la que gira es muy alta,impide arrancar el motor si esta acoplado.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 51,
+        unit: "UA 05 TRENES DE ENGRANAJES, VIRADOR Y VOLANTE",
+        text: "El captador de RPM permite conocer las RPM del motor mediante la generacion de un campo magnetico que es perturbado al pasare delante de unos dientes.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+
+      // UA 06 CIRCUITO DE COMBUSTIBLE (52 - 62)
+      {
+        id: 52,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "En circuito de combustible.",
+        options: {
+          A: "Proporciona el combustible necesario a la potencia demandada del motor.",
+          B: "Proporciona el combustible necesario a la potencia demandada,permite controlar la potencia y la velocidad,proporcioan combustible limpio,refrigera y lubrica los inyectores bomba y purga el aire del circuito.",
+          C: "Permite controlar la potencia y la velocidad,proporciona combustible limpio,refrigera y lubrica los inyectores bomba y purga el aire del circuito.",
+          D: "Proporciona el combustible necesario a la potencia demandada,permite controlar la potencia y la velocidad,proporcioan combustible limpio,refrigera y lubrica los inyectores bomba."
+        },
+        answer: "B"
+      },
+      {
+        id: 53,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "A que presion diferencial hay que cambiar los filtros.",
+        options: {
+          A: "A 0,79bar (15psi)",
+          B: "A 0,59bar (8psi)",
+          C: "A 0,70bar (12psi)",
+          D: "A 0,69bar (10psi)"
+        },
+        answer: "D"
+      },
+      {
+        id: 54,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Cuales son los elementos principales del sistema de alimentación.",
+        options: {
+          A: "Los filtros primarios,filtros secundarios,bomba alimentacion y valvula de control de presión.",
+          B: "Tanque de servicio, bomba de alimentacion y inyector bomba.",
+          C: "Valvula control de presión,bomba de cebado,filtros secundarios,bomba alimentacion y filtros primarios.",
+          D: "Tanque de servicio, bomba de alimentacion,bomba de cebado y inyector bomba."
+        },
+        answer: "C"
+      },
+      {
+        id: 55,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Como se protege la descarga del sistema de alimentacion de combustible.",
+        options: {
+          A: "Por medio de una valvula de alivio que va incorporada en la bomba de alimentación cuya a pertura es de 7bar.",
+          B: "Por medio de una valvula de retención que va incorporada en la bomba de alimentación cuya a pertura es de 6,7bar.",
+          C: "Por medio de una valvula de control de presión que mantiene una presión en el circuito de 6,7bar.",
+          D: "Por medio de una valvula de retención que va incorporada en la bomba de alimentación cuya a pertura es de 7bar."
+        },
+        answer: "A"
+      },
+      {
+        id: 56,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Que función tiene la valvula de control de presión.",
+        options: {
+          A: "Mantiener una presión en el circuito de combustible entre 4,5 y 6,9 bar.",
+          B: "Impedir el retroceso del combustible dentro de la carcasa de los filtros de combustible.",
+          C: "Limita la presión máxima del combustible en el circuito a 7 bar comunicando la descarga con la aspiración.",
+          D: "Mantiener una presión en el circuito de combustible entre 4,3 y 6,7 bar."
+        },
+        answer: "D"
+      },
+      {
+        id: 57,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "En que momentos utilizamos la bomba manual de cebado.",
+        options: {
+          A: "Cuando el motor esta sin combustible,se cambian los cartuchos de los filtros a motor parado,reacondicionamiento general del motor y se ha soltado alguna tuberia de combustible.",
+          B: "Cuando el motor esta sin combustible,en conserva,se cambian los cartuchos de los filtros a motor parado,reacondicionamiento general del motor y se ha soltado alguna tuberia de combustible.",
+          C: "Cuando el motor esta sin combustible,se cambian los cartuchos de los filtros a motor parado y en un reacondicionamiento general del motor.",
+          D: "Cuando el motor esta sin combustible,se cambian los cartuchos de los filtros a motor en marcha y en un reacondicionamiento general del motor."
+        },
+        answer: "B"
+      },
+      {
+        id: 58,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "El circuito dispone de válvulas de retención para.",
+        options: {
+          A: "Impedir el retorno del combustible hacia la bomba de alimentación.",
+          B: "Impedir el retroceso del combustible dentro de la carcasa de los filtros de combustible.",
+          C: "Impedir el retorno del combustible hacia la bomba manual de cebado.",
+          D: "Impedir el retorno del combustible hacia la bomba de alimentación, la bomba manual de cebado y los filtros secundarios."
+        },
+        answer: "D"
+      },
+      {
+        id: 59,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Cuantos elementos filtrantes desechables lleva los filtros secundarios en su interior.",
+        options: {
+          A: "Un total de 6 elementos.",
+          B: "Un total de 4 elementos.",
+          C: "Un total de 8 elementos.",
+          D: "Un total de 6 elementos pero no son desechables."
+        },
+        answer: "C"
+      },
+      {
+        id: 60,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "La presión normal de alimentación de combustible debe estar entre.",
+        options: {
+          A: "Los 4,15 y 6,9 bar.",
+          B: "Los 4,50 y 7 bar.",
+          C: "Los 3,9 y 5,9 bar.",
+          D: "Los 4,25 y 6,8 bar."
+        },
+        answer: "A"
+      },
+      {
+        id: 61,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Que orden tenemos que seguir para cambiar los filtros de combustible secundarios.",
+        options: {
+          A: "Primero se cambian los cartuchos del filtro suferior y despues los del filtro inferior.",
+          B: "El órden es indifirente porque no afecta al funcionamiento del motor.",
+          C: "Primero se cambian los cartuchos del filtro inferior y despues los del filtro superior.",
+          D: "El que marque en la placa junto a la valvula selectora."
+        },
+        answer: "C"
+      },
+      {
+        id: 62,
+        unit: "UA 06 CIRCUITO DE COMBUSTIBLE",
+        text: "Como tenemos que posicionar la valvula selectora para cambiar los cartuchos del filtro superior.",
+        options: {
+          A: "En posición UPPER RUN.",
+          B: "En posición LOWER RUN.",
+          C: "En posición BOTH RUN.",
+          D: "En posición LOWER FILL."
+        },
+        answer: "B"
+      },
+
+      // UA 07 SISTEMA DE INYECCION (63 - 75)
+      {
+        id: 63,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "En la culata hay dos conductos mecanizados, unidos a los tubos de entrada y salida, que comunican con la cámara interior del inyector.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 64,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "Cuando se inyecta el combustible en la camara de combustión.",
+        options: {
+          A: "Cuando se acciona la cremallera.",
+          B: "Cuando el balancín empuja hacia abajo el tope superior del inyector.",
+          C: "Cuando levanta la leva.",
+          D: "Cuando el taque empuja hacia abajo el tope superior del inyector."
+        },
+        answer: "B"
+      },
+      {
+        id: 65,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "La circulación permanente de combustible nuevo y frío por la cámara externa, rodeando el inyector, sirve para refrigerar el inyector y purgar los gases del interior del inyector.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 66,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "A que presíon abre a valvula de inyeccion.",
+        options: {
+          A: "Entre los 3900 y 4600 psi.",
+          B: "Entre los 281 y 347 bar.",
+          C: "Entre los 481 y 557 bar.",
+          D: "Entre los 381 y 447 bar."
+        },
+        answer: "D"
+      },
+      {
+        id: 67,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "Para que sirve la válvula de retención plana que monta el inyector.",
+        options: {
+          A: "Prevenir fugas de combustible a la cámara de combustión y el retroceso del combustible hacia el inyector.",
+          B: "Las bombas-inyector no instalan valvula de retención.",
+          C: "Mantener el inyector libre de gases y prevenir fugas de combustible hacia la cámara de combustión.",
+          D: "Para prevenir las fugas de combustible hacia la cámara de combustión."
+        },
+        answer: "C"
+      },
+      {
+        id: 68,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "Que acurriria si la válvula de aguja del inyector se mantiene abierta por un momento, por la acción de pequeñas partículas extrañas.",
+        options: {
+          A: "Los gases de la combustión pueden entrar en el interior del inyector y dañarlo.",
+          B: "Los gases de la combustion ayudarian a eliminar las particulas estrañas.",
+          C: "Gotearia combustible por el inyector.",
+          D: "En este caso no le afectaria al funcionamiento normal del inyector."
+        },
+        answer: "A"
+      },
+      {
+        id: 69,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "El diseño del pistón y la forma de cráter en la parte superior mejora la mezcla del combustible y del aire pero se deposita mas carbonilla en la cabeza del inyector .",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 70,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "Quien se encarga de levantar la valvula de aguja del inyeccion.",
+        options: {
+          A: "El balancin que acciona la bomba-inyector.",
+          B: "La presión del combustible.",
+          C: "El resorte de la válvula de aguja.",
+          D: "La presión del combustible una vez vencido el resorte."
+        },
+        answer: "D"
+      },
+      {
+        id: 71,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "Que es la carrera efectiva del embolo de la bomba-inyector.",
+        options: {
+          A: "El recorrido lineal que hace el embolo y va desde que la rampa inerior cierra la lumbrera alta hasta que la rampa superior abre la lumbrera baja.",
+          B: "El recorrido lineal que hace el embolo desde el comienzo hasta el final de l ainyección.",
+          C: "El recorrido lineal que hace el embolo y va desde que la rampa superior cierra la lumbrera alta hasta que la rampa inferior abre la lumbrera baja.",
+          D: "La dosificación del combustible inyectado en la cámara de combustión."
+        },
+        answer: "C"
+      },
+      {
+        id: 72,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "La cantidad de combustible inyectada se controla mediante la cremallera.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 73,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "El giro del émbolo del inyector permite:",
+        options: {
+          A: "Inyectar mas combustible si gira hacia la derecha.",
+          B: "Modificar la carrera efectiva y el punto en el que tiene lugar la inyección.",
+          C: "Inyectar menos combustible si gira hacia la derecha.",
+          D: "Variar la posicion de la cremallera."
+        },
+        answer: "B"
+      },
+      {
+        id: 74,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "De que depende la sincronización de la inyección.",
+        options: {
+          A: "De la posición angular del eje de levas y de la posición del émbolo del inyector.",
+          B: "Del adelanto a la inyección.",
+          C: "Del retraso a la inyección.",
+          D: "De la posición del émbolo del inyector y del adelanto a la inyección."
+        },
+        answer: "A"
+      },
+      {
+        id: 75,
+        unit: "UA 07 SISTEMA DE INYECCION",
+        text: "En relación a la posición de la cremallera:",
+        options: {
+          A: "Adentro a tope,inyección motor en marcha a plena carga.",
+          B: "Afuera a tope,inyección motor en vacío o relenti.",
+          C: "Afuera a tope,inyección motor en marcha a media carga.",
+          D: "Adentro a tope,se corta la inyección, motor parado."
+        },
+        answer: "D"
+      },
+
+      // UA 08 REGULACIÓN (76 - 78)
+      {
+        id: 76,
+        unit: "UA 08 REGULACIÓN",
+        text: "El regulador del motor Bravo 12 es completamente electronico,no requiere accionamiento mecanico permitiendo una instalacion sencilla ,eficiente y barata.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 77,
+        unit: "UA 08 REGULACIÓN",
+        text: "En el Bravo 12 si el eje de salida del regulador/actudor gira contrario a las agujas del reloj.",
+        options: {
+          A: "Mete cremallera aumentando la cantidad de combustible y la potencia del motor.",
+          B: "Quita cremallera disminuyendo la cantidad de combustible y la potencia del motor.",
+          C: "La cremallera se posiciona en \"0\" grados.",
+          D: "Este sentido de giro no le afecta a la cremallera."
+        },
+        answer: "A"
+      },
+      {
+        id: 78,
+        unit: "UA 08 REGULACIÓN",
+        text: "Que componentes necesita el regulador/actuador del Bravo 12 para controlar la cantidad de combustible en cada momento.",
+        options: {
+          A: "Unidad de control,actuador,varillaje y un transductor indicador de carga.",
+          B: "Captador de RPM,unidad de control,actuador,palanca actuadora,varillaje y un transductor indicador de carga.",
+          C: "Captador de RPM,unidad de control,palanca actuadora,varillaje y un transductor indicador de carga.",
+          D: "Captador de RPM,unidad de control,actuador y una palanca actuadora."
+        },
+        answer: "B"
+      },
+
+      // UA 09 CIRCUITO ACEITE LUBRICACION (79 - 96)
+      {
+        id: 79,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el motor Bravo 12 por donde pasa el aceite de lubricación antes y despues de pasar hacia los filtro.",
+        options: {
+          A: "Por la valvula prioritaria.",
+          B: "Por los enfriadores.",
+          C: "Por los filtros centrifugos.",
+          D: "Por la valvula selectora."
+        },
+        answer: "D"
+      },
+      {
+        id: 80,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "Si aparecen metales ferrosos en un elemento filtrante pueden indicar desgaste de las piezas de acero y aluminio fundido en cambio si aparecen metales no ferrosos pueden indicar desgaste de las piezas de hierro fundido ,como los cojinetes de bancada, biela y/o del turbocompresor.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 81,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "La funcion del circuito de aceite del motor Bravo 12 es extraer el calor absorvido por el rozamiento y mantenerlo limpio de sustancias extrañas.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 82,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 la valvula prioritaria.",
+        options: {
+          A: "Recibe el aceite de un ramal procedente de la descarga de la bombas y de otro ramal procedente de los filtros centrifugos.",
+          B: "Dispone de una valvula de alivio tarada a 10bary una valvula de deribacion regulada a 4,5bar.",
+          C: "Prioriza el aceite que se envia a la valvula selectora de los filtros de aceite.",
+          D: "Recibe el aceite de un ramal procedente de la descarga de la bombas y de otro ramal procedente de los filtros y enfriadores."
+        },
+        answer: "D"
+      },
+      {
+        id: 83,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 a que presion minima de aceite la valvula prioritaria permite el paso de aceite hacia las toperas.",
+        options: {
+          A: "Cuando la presion del circuito en la salida de los filtros alcanza 1,5bar.",
+          B: "Cuando la presion del circuito alcanza 1,4bar.",
+          C: "Cuando la presion que se alcanza en la valvula prioritaria es de 1,5bar.",
+          D: "Cuando la presion del circuito alcanza 1,5bar."
+        },
+        answer: "B"
+      },
+      {
+        id: 84,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 de donde procede el aceite que lubrica los cojinetes de los turbosoplantes.",
+        options: {
+          A: "Directamente de la valvula prioritaria.",
+          B: "Directamente de la salida de los filtros de aceite.",
+          C: "Directamente de la salida de los enfriadores de aceite.",
+          D: "De un ramal procedente de los filtros centrifugos."
+        },
+        answer: "A"
+      },
+      {
+        id: 85,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 de donde procede el aceite que lubrica los cojinetes del cigueñal.",
+        options: {
+          A: "Directamente de la valvula prioritaria.",
+          B: "Directamente de la salida de los filtros de aceite.",
+          C: "Directamente de la salida de los enfriadores de aceite.",
+          D: "De un ramal procedente de los filtros centrifugos."
+        },
+        answer: "A"
+      },
+      {
+        id: 86,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 a donde va el aceite despues de pasar por los filtros centrifugos.",
+        options: {
+          A: "Directamente de la valvula prioritaria.",
+          B: "Directamente de la salida de los filtros de aceite.",
+          C: "Directamente a lubricar los trenes de engranajes.",
+          D: "Directamente al carter del motor."
+        },
+        answer: "D"
+      },
+      {
+        id: 87,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 a donde va el aceite del exceso/sobrante de las valvulas de alivio y derivacion.",
+        options: {
+          A: "Directamente de la valvula prioritaria.",
+          B: "Directamente a lubricar los cojinetes de los arboles de levas culatas y balancines.",
+          C: "Directamente de la salida de los enfriadores de aceite.",
+          D: "Directamente al carter del motor."
+        },
+        answer: "D"
+      },
+      {
+        id: 88,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 de donde procede el aceite para lubricar los cojinetes de pie de biela.",
+        options: {
+          A: "Directamente del aceite utilizado en la lubricacion de pistones.",
+          B: "Directamente de la valvula prioritaria.",
+          C: "Directamente del aceite utilizado en la refrigeracion de pistones.",
+          D: "Directamente del canal principal de aceite."
+        },
+        answer: "C"
+      },
+      {
+        id: 89,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 de donde aspira el aceite la bomba de prlubricación.",
+        options: {
+          A: "Directamente del carter de aceite.",
+          B: "Directamente del carter de aceite a traves de la alcachofa, rejilla del filtro y el tubo de aspiracion.",
+          C: "Directamente del carter de aceite a traves de la rejilla del filtro.",
+          D: "Directamente de la valvula prioritaria de aceite."
+        },
+        answer: "B"
+      },
+      {
+        id: 90,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 cuantos elementos termostaticos lleva instalados el regulador de temperatura.",
+        options: {
+          A: "4",
+          B: "3",
+          C: "6",
+          D: "1"
+        },
+        answer: "A"
+      },
+      {
+        id: 91,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 cuantos enfriadores lleva instalados y por donde circula el agua.",
+        options: {
+          A: "Lleva 3 enfriadores y el agua circula por el exterior de los tubos.",
+          B: "Lleva 4 enfriadores y el agua circula por el exterior de los tubos.",
+          C: "Lleva 2 enfriadores y el agua circula por el interior de los tubos.",
+          D: "Lleva 3 enfriadores y el agua circula por el interior de los tubos."
+        },
+        answer: "D"
+      },
+      {
+        id: 92,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 la valvula de cambio de filtros.",
+        options: {
+          A: "Es una valvula giratoria y es de 5 posiciones.",
+          B: "En la posicion \"servicio inferior\", funciona el filtro inferior.",
+          C: "En la posicion \"servicio superior\", funcionan ambos filtros .",
+          D: "Es una valvula giratoria y es de 4 posiciones."
+        },
+        answer: "A"
+      },
+      {
+        id: 93,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 lleva instalados filtros.",
+        options: {
+          A: "Dos filtros centrifugos, un filtro tamiz y tres cajas de filtros con dos elementos filtrantes cada uno en su interior.",
+          B: "Tres filtros centrifugos y dos cajas de filtros con dos elementos filtrantes cada uno en su interior.",
+          C: "Tres filtros centrifugos y dos cajas de filtros con tres elementos filtrantes cada uno en su interior.",
+          D: "Tres filtros centrifugos, dos filtros tamiz y dos cajas de filtros con cuatro elementos filtrantes cada uno en su interior."
+        },
+        answer: "C"
+      },
+      {
+        id: 94,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 los filtros centrifugos.",
+        options: {
+          A: "Capturan lodos y particulas mas densas,reciben una parte del caudal de la bomba principal,su velocidad de giro y caudal dependen de la presion del aceite.",
+          B: "Capturan particulas mas densas,su velocidad de giro y caudal dependen de la temperatura del aceite.",
+          C: "Capturan lodos y reciben una parte del caudal de la bomba principal,su velocidad de giro y caudal dependen de la suciedad del aceite.",
+          D: "Capturan particulas mas densas,su velocidad de giro y caudal dependen de la presion del aceite."
+        },
+        answer: "A"
+      },
+      {
+        id: 95,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "En el circuito de lubricacion de aceite del Bravo 12 los cartuchos filtrantes de aceite.",
+        options: {
+          A: "Deben cambiarse cada 500h o con una caida de presion de 1,5bar.Por emergencia pueden funcionar hasta con una caida de presión de 2bar.",
+          B: "Deben cambiarse cada 1000h o con una caida de presion de 14,5psi.Por emergencia pueden funcionar hasta con una caida de presión de 2,5bar.",
+          C: "Deben cambiarse cada 1500h o con una caida de presion de 14psi.Por emergencia pueden funcionar hasta con una caida de presión de 36psi.",
+          D: "Deben cambiarse cada 500h o con una caida de presion de 1bar.Por emergencia pueden funcionar hasta con una caida de presión de 30psibar."
+        },
+        answer: "B"
+      },
+      {
+        id: 96,
+        unit: "UA 09 CIRCUITO ACEITE LUBRICACION",
+        text: "El circuito de aceite del motor Bravo 12.",
+        options: {
+          A: "Consta de una bomba de aceite de doble cuerpo,3 filtros centrifugos,3 enfriadores,1 termostatica con 4 elementos,2 filtros con 3 cartuchos cada uno y una valvula prioritaria.",
+          B: "Consta de una bomba de aceite,3 filtros centrifugos,2 enfriadores,1 termostatica con 4 elementos,2 filtros con 2 cartuchos cada unoy una valvula prioritaria.",
+          C: "Consta de una bomba de aceite de doble cuerpo,3 filtros centrifugos,2 enfriadores,1 termostatica con 3 elementos y 2 filtros con 3 cartuchos cada uno.",
+          D: "Consta de una bomba de aceite,3 filtros centrifugos,3 enfriadores,1 termostatica con 4 elementos,3 filtros con 4 cartuchos cada uno y una valvula prioritaria."
+        },
+        answer: "A"
+      },
+
+      // UA 10 CIRCUITO AGUA REFRIGERACION (97 - 104)
+      {
+        id: 97,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "Cuales son los componentes del circuito de referigeración del agua tratada del motor Bravo 12",
+        options: {
+          A: "2 bombas agua tratada,1 bomba agua salada,2 enfriadores aire de carga,1 regulador de temperatura,1 tanque de expansion y 3 enfriadores de aceite.",
+          B: "1 bomba agua tratada,1 bomba agua salada,1enfriador aire de carga,1 regulador de temperatura,1 tanque de expansion y 3 enfriadores de aceite.",
+          C: "2 bombas agua tratada,1 bomba agua salada,1enfriador aire de carga,1 regulador de temperatura,1 tanque de expansion y 2 enfriadores de aceite.",
+          D: "2 bombas agua tratada,1 bomba agua salada,2 enfriadores aire de carga,1 regulador de temperatura y 3 enfriadores de aceite."
+        },
+        answer: "A"
+      },
+      {
+        id: 98,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "Enfriador agua tratada del motor Bravo 12.",
+        options: {
+          A: "Es de tubos de cuproniquel,externo al motor y mantiene el agua de refrigeracion a la entrada de los enfraidores aceite y aire a 30ºc.",
+          B: "Es de placas de titanio,esterno al motor y mantiene el agua de refrigeracion a la entrada del bloque motor y turbos a 85ºc.",
+          C: "Es de tubos de cuproniquel,va alojado en el motor y mantiene el agua de refrigeracion a la entrada de los enfraidores aceite y aire a 80ºc.",
+          D: "Es de placas de titanio,externo al motor y mantiene el agua de refrigeracion a la entrada de los enfraidores aceite y aire a 32ºc."
+        },
+        answer: "D"
+      },
+      {
+        id: 99,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En el sistema de precalentamiento del motor Bravo 12 esta gobernado por 2 termostatos que mantiene la temperatura del agua entre 32 y 42ºc. .",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 100,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En el circuito de refrigeración de agua tratada del motor Bravo 12 la bomba del lado izquierdo.",
+        options: {
+          A: "Se encuentra en el tren trasero del motor,aspira de la caja de mezclas y envia el agua hacia el bloque motor.",
+          B: "Se encuentra en el tren trasero del motor,aspira del tanque de expansión y envia el agua hacia hacia el bloque motor.",
+          C: "Se encuentra en el tren delantero del motor,aspira de la salida del enfriador de placas y envia el agua hacia los enfriadores de aire y aceite.",
+          D: "Se encuentra en el tren delantero del motor,aspira del tanque de expansion y envia el agua hacia los enfriadores de aire y aceite."
+        },
+        answer: "D"
+      },
+      {
+        id: 101,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En el circuito de refrigeración de agua tratada del motor Bravo 12la bomba del lado derecho.",
+        options: {
+          A: "Se encuentra en el tren trasero del motor,aspira de la caja de mezclas y envia el agua hacia el bloque motor.",
+          B: "Se encuentra en el tren trasero del motor,aspira del tanque de expansión y envia el agua hacia los enfriadores de aire y aceite.",
+          C: "Se encuentra en el tren delantero del motor,aspira de la caja de mezclas y envia el agua hacia el bloque motor.",
+          D: "Se encuentra en el tren delantero del motor,aspira del tanque de expansion y envia el agua hacia los enfriadores de aire y aceite."
+        },
+        answer: "C"
+      },
+      {
+        id: 102,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En el circuito de refrigeración de agua tratada del motor Bravo 12 la caja de mezclas.",
+        options: {
+          A: "Se divide en dos cuerpos unidos por 6 valvulas termostaticas que mantienen la entrada de agua al bloque motor en 85ºc.",
+          B: "Se divide en dos cuerpos unidos por 2 valvulas termostaticas que mantienen la entrada de agua al bloque motor en 80ºc.",
+          C: "Se divide en dos cuerpos unidos por 6 valvulas termostaticas que mantienen la entrada de agua al bloque motor en 90ºc.",
+          D: "Se divide en dos cuerpos unidos por 4 valvulas termostaticas que mantienen la entrada de agua al bloque motor en 80ºc."
+        },
+        answer: "A"
+      },
+      {
+        id: 103,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En el circuito de refrigeración de agua tratada del motor Bravo 12 la refrigeración de las turbosoplantes.",
+        options: {
+          A: "Para su refrigeración reciben agua procedente de la entrada de refrigeracion de las camisas de los cilindros 1 y 2.",
+          B: "Para su refrigeración reciben agua procedente de la salida de refrigeracion de las camisas de los cilindros 11 y 12.",
+          C: "Para su refrigeración reciben agua procedente de uno de los dos ramales de descarga de la bomba derecha.",
+          D: "Para su refrigeración reciben agua procedente de la entrada de refrigeracion de las camisas de los cilindros 11 y 12."
+        },
+        answer: "B"
+      },
+      {
+        id: 104,
+        unit: "UA 10 CIRCUITO AGUA REFRIGERACION",
+        text: "En sistema de precalentamiento del motor Bravo 12.",
+        options: {
+          A: "Es indispensable utilizarlo en climas frios,es independiente del motor,consta de bomba centrifuga movida por motor electrico y de un calentador electrico de 24kw gobernados por dos termostatos que lo pone en marcha y lo para.",
+          B: "Solo se utiliza para precalentar el agua del motor cuando este se encuentra en climas frios.",
+          C: "Se pone en marcha con una antelación de 4 horas antes de arrancar el motor.",
+          D: "Es indispensable utilizarlo en climas frios, va acoplado al motor y lo pone en marcha y lo para el accionamiento de dos termostatos."
+        },
+        answer: "A"
+      },
+
+      // UA 11 AIRE DE ADMISION Y ESCAPE (105 - 115)
+      {
+        id: 105,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 de que elementos consta el circuito de admisión y escape.",
+        options: {
+          A: "Un enfriador de aire ,dos ejes de levas,dos turbosoplantes y dos colectores de escape.",
+          B: "Un enfriador de aire ,dos ejes de levas y dos turbosoplantes.",
+          C: "Dos enfriadores de aire unidos en serie,dos ejes de levas, dos turbosoplantes y dos colectores de escape.",
+          D: "Dos enfriadores de aire unidos en paralelo,dos ejes de levas, dos turbosoplantes,dos colectores de escape y una valvula by-pass."
+        },
+        answer: "C"
+      },
+      {
+        id: 106,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 la velocidad de la turbosoplante dependera.",
+        options: {
+          A: "De la velocidda de los gases de escape.",
+          B: "De la cantidad de combustible que se queme en el motor.",
+          C: "De la presion de los gases de escape.",
+          D: "De la velocidad y presión de los gases de escape y de la cantidad de combustible que se queme en el motor."
+        },
+        answer: "B"
+      },
+      {
+        id: 107,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 el enfriador de aire de carga.",
+        options: {
+          A: "Enfria el aire para introducir mayor masa de aire en los cilindros,esta en el centro de la \"v\" del motor y esta relacionado con el circuito de agua tratada del motor.",
+          B: "Enfria el aire comprimido por la turbosoplante y lo manda al interior de los cilindros despues de pasar por la clapeta de cierre rapido.",
+          C: "Como emergencia puede utilizar el agua salada para enfriar el aire.",
+          D: "Enfria el aire para introducir mayor masa de aire en los cilindros y esta en el centro de la \"v\" del motor."
+        },
+        answer: "A"
+      },
+      {
+        id: 108,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 como funciona el silencioso de dmisión.",
+        options: {
+          A: "Al ser de mayor diametro se produce una caida de presion disipando así parte de su energia.",
+          B: "Su interior esta compuesto por elementos absorbentes que al pasar las ondas sonoras chocan en ellos disipando asi parte de su energia.",
+          C: "Su mayor diametro que produce una caida de presión unido a unos elementos flujoabsorbentes que hay en su interior hacen que las ondas sonoras disipen parte de su energia.",
+          D: "Su interior esta compuesto por elementos fonoabsorbentes que al pasar las ondas sonoras penetran en ellos disipando asi parte de su energia."
+        },
+        answer: "D"
+      },
+      {
+        id: 109,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 que particularidad tiene el silencioso de escape respecto al de admisión.",
+        options: {
+          A: "El de escape dispone de un sistema de apaga-chispas y de un cenicero pegado en el interior de las paredes del mismo.",
+          B: "El de escape dispone de un sistema de apaga-chispas.",
+          C: "El de escape dispone de un sistema de anti enciende-chispas.",
+          D: "El de escape dispone de un sistema que evita que llegue combustible no quemado."
+        },
+        answer: "B"
+      },
+      {
+        id: 110,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 que funcion tiene la chapeta de cierre rapido.",
+        options: {
+          A: "Cierra la dmisión de aire hacia los cilindros en caso de baja presion de aceite y por sobrevelocidad en caso de fallo del regulador.",
+          B: "Cierra la dmisión de aire hacia los cilindros en caso de baja presion de aceite,alta temperatura agua de refrigeración y por sobrevelocidad en caso de fallo del regulador.",
+          C: "Cierra la dmisión de aire hacia los cilindros en caso de baja presion de aceite,alta presion en el carter del motor, alta temperatura agua de refrigeración y por sobrevelocidad en caso de fallo del regulador.",
+          D: "Cierra la dmisión de aire hacia los cilindros en caso de baja presion de aceite,alta presion en el carter del motor y por sobrevelocidad en caso de fallo del regulador."
+        },
+        answer: "D"
+      },
+      {
+        id: 111,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el Bravo 12 la clapeta de cierre rapido se dispara mediante una presión de aire de 7 bar que actúa en un cilindro neumático que lleva la clapeta en su parte superior liberando un gancho de sujeción.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "A"
+      },
+      {
+        id: 112,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 en que posicion se encuentra la válvula by-pass si estamos aumentando las RPM.",
+        options: {
+          A: "Abierta entre las 600 y las 900 RPM.",
+          B: "Cerrada entre las 650 y las 900 RPM.",
+          C: "Abierta entre las 650 y las 950 RPM.",
+          D: "Solo actua cuando disminuimos las RPM."
+        },
+        answer: "C"
+      },
+      {
+        id: 113,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "Que función tiene la valvula by-pass instalada en el motor Bravo 12.",
+        options: {
+          A: "Añadir una masa adicional de aire a las turbinas para que aumente la presión de los gases de escape.",
+          B: "Quemar mayor cantidad de combustible al aumentar las RPM del motor.",
+          C: "Añadir una masa adicional de aire a las turbinas para disminuir la presión de aire de carga antes del enfriador.",
+          D: "Añadir una masa adicional de aire a las turbinas para que al acelerarlas aumente la presión en el escape y la energia de los gases."
+        },
+        answer: "D"
+      },
+      {
+        id: 114,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 desde donde se puede accionar manualmente la chapeta de cierre rapido.",
+        options: {
+          A: "Desde el propio motor accionando la palanca manual,desde la LOP del motor y desde un pulsador situado en la camara de control central (F-105).",
+          B: "Desde el propio motor accionando la palanca manual,desde la LOP del motor, desde la consola del puente y desde un pulsador situado en la camara de control central (F-105).",
+          C: "Desde el propio motor accionando la palanca manual y desde la LOP del motor.",
+          D: "Desde el propio motor accionando la palanca manual,desde la LOP del motor y desde un pulsador situado en la camara de control central (F-105)."
+        },
+        answer: "A"
+      },
+      {
+        id: 115,
+        unit: "UA 11 AIRE DE ADMISION Y ESCAPE",
+        text: "En el motor Bravo 12 las paradas normales del motor son provocadas activadas por.",
+        options: {
+          A: "Una baja presión de aceite a 1,9 bar y una sobrevelocidad del motor a 1100 rpm (113% ).",
+          B: "Una alta temperatura de aceite a 98ºC y una alta temperatura agua refrigeración a cilindros a 104ºC.",
+          C: "Añadir una masa adicional de aire a las turbinas para disminuir la presión de aire de carga antes del enfriador.",
+          D: "Una baja presión de aceite a 2,6 bar y una alta temperatura agua refrigeración a cilindros a 98ºC."
+        },
+        answer: "B"
+      },
+
+      // UA 12 CIRCUITO NEUMATICO DE ARRANQUE (116 - 126)
+      {
+        id: 116,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de arranque del Bravo 12 cuando da paso de aire la valvula principal de tres vias a los dos motores de arranque neumatico.",
+        options: {
+          A: "Cuando se activa la valvula principal de arranque neumatico/electrico.",
+          B: "Cuando el virador del motor esta desbloqueado.",
+          C: "Cuando el piñon de ataque engrana con el volante del motor.",
+          D: "Cuando cierra el conmutador de presión de aceite."
+        },
+        answer: "C"
+      },
+      {
+        id: 117,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el Bravo 12 a cuantas RPM del motor finaliza la secuencia de arranque.",
+        options: {
+          A: "A las 250 RPM.",
+          B: "A las 350 RPM.",
+          C: "A las 270 RPM.",
+          D: "A las 370 RPM."
+        },
+        answer: "C"
+      },
+      {
+        id: 118,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de aire arranque del Bravo 12 por que tres valvulas tiene que atravesar el aire.",
+        options: {
+          A: "Valvula reductora,valvula de cierre y valvula electro-neumatica.",
+          B: "Valvula de cierre, valvula principal y valvula electro-neumatica.",
+          C: "Valvula reductora,valvula principal y valvula electro-neumatica.",
+          D: "Valvula reductora,valvula de cierre y valvula principal."
+        },
+        answer: "D"
+      },
+      {
+        id: 119,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de aire arranque del Bravo 12 que valvula esta relacionada directamente con el circuito de prelubricación.",
+        options: {
+          A: "La valvula electro-neumatica.",
+          B: "La valvula principal.",
+          C: "La valvula de cierre.",
+          D: "La valvula conmutadora de presion de aceite."
+        },
+        answer: "A"
+      },
+      {
+        id: 120,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de aire arranque del Bravo 12 que componente hay entre la valvula principal y el motor de arranque.",
+        options: {
+          A: "La valvula electro-neumatica.",
+          B: "El lubricador de aceite.",
+          C: "La valvula de bloqueo de virado del motor.",
+          D: "El filtro de aire."
+        },
+        answer: "B"
+      },
+      {
+        id: 121,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de aire arranque del Bravo 12 que condiciones se tienen que dar para poder engranar el piñon de ataque del motor de arranque en la rueda del volante del motor.",
+        options: {
+          A: "Tener una presion aceite lubricación superior a 0,07bar,energizar la valvula electro-neumatica y desbloqueado de la valvula del virador manual.",
+          B: "Tener una presion aceite lubricación superior a 0,7bar,energizar la valvula electro-neumatica y desbloqueado de la valvula del virador manual.",
+          C: "Tener una presion aceite lubricación superior a 0,7bar,cierre del conmutador de presion de aceite,energizar la valvula electro-neumatica y desbloqueado de la valvula del virador manual.",
+          D: "Tener una presion aceite lubricación superior a 0,07bar,cierre del conmutador de presion de aceite,energizar la valvula electro-neumatica y desbloqueado de la valvula del virador manual."
+        },
+        answer: "D"
+      },
+      {
+        id: 122,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "Que camino sigue el aire hasta llegar al motor de arranque del Bravo 12.",
+        options: {
+          A: "Compresor aire alta presion, torre de secado,botella acumuladora,valvula reductora de presion,valvula de cierre,filtro de aire,valvula principal,separador de aceite y motor de arranque.",
+          B: "Compresor aire alta presion, torre de secado,botella acumuladora,valvula reductora de presion,valvula de cierre,filtro de aire,valvula principal y motor de arranque.",
+          C: "Compresor aire alta presion, torre de secado,botella acumuladora,filtro de aire,valvula reductora de presion,valvula de cierre,filtro de aire,valvula principal,separador de aceite y motor de arranque.",
+          D: "Compresor aire alta presion, torre de secado,botella acumuladora,filtro de aire,valvula reductora de presion,valvula de cierre,filtro de aire,valvula principal,valvula electro-neumatica,separador de aceite y motor de arranque."
+        },
+        answer: "C"
+      },
+      {
+        id: 123,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el circuito de aire arranque del Bravo 12 que valvula inicia el final de arranque.",
+        options: {
+          A: "La valvula de cierre.",
+          B: "La valvula electro-neumatica que es desenergizada.",
+          C: "La valvula principal.",
+          D: "La valvula conmutadora de presion de aceite."
+        },
+        answer: "B"
+      },
+      {
+        id: 124,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "El visatron del bravo 12.",
+        options: {
+          A: "Es un detector de niebla.",
+          B: "Va instalado en el lado izquierdo del motor.",
+          C: "Para el motor por una sobrepresion en el carter superior a 0,1 bar.",
+          D: "La toma de muestra para analizar la recoge del centro del carter del motor."
+        },
+        answer: "A"
+      },
+      {
+        id: 125,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "En el Bravo 12 cuando se considera que el motor esta lo suficientemente frio para pararlo.",
+        options: {
+          A: "Cuando la temperatura media de los gases de escape estan por debajo de los 120ºC.",
+          B: "Cuando la temperatura del aceite esta por debajo de los 65ºC.",
+          C: "Cuando la temperatura del agua de refrigeracion y del aceite de lubricación estan por debajo de los 70ºC.",
+          D: "Cuando la temperatura del agua de refrigeracion esta por debajo de los 80ºC."
+        },
+        answer: "A"
+      },
+      {
+        id: 126,
+        unit: "UA 12 CIRCUITO NEUMATICO DE ARRANQUE",
+        text: "Que condicionantes se deben de cumplir para poder arrancar el motor Bravo 12.",
+        options: {
+          A: "Presion aceite,temperatura aceite,temperatura agua, presion aire arranque suficientes,reductor posicion arranque,motor parado y rearmado,sistema de seguridad con tension y chapeta abierta.",
+          B: "Presion aceite,temperatura agua, presion aire arranque suficientes,reductor posicion arranque,motor parado y rearmado,sistema de seguridad con tension y chapeta abierta.",
+          C: "Presion aceite,temperatura aceite,temperatura agua, presion aire arranque,presion agua salada suficientes,reductor posicion arranque,motor parado y rearmado,sistema de seguridad con tension y chapeta abierta.",
+          D: "Presion aceite,temperatura aceite,temperatura agua, presion aire arranque suficientes,parado y rearmado,sistema de seguridad con tension y chapeta abierta."
+        },
+        answer: "A"
+      },
+
+      // ARRANQUE DEL MOTOR (PRESENTACION CLASDE) (127 - 131)
+      {
+        id: 127,
+        unit: "ARRANQUE DEL MOTOR (PRESENTACION CLASDE)",
+        text: "En el Bravo 12 la solenoide de arranque se activa durante 60 segundos tiempo en que el motor tiene que alcanzar las 250 RPM.Si no se alcanzan se activa \"fallo de arranque\" y tendremos que esperar 60 segundos para repetir el intento.La velocidad de relenti se establece en las 350 RPM.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 128,
+        unit: "ARRANQUE DEL MOTOR (PRESENTACION CLASDE)",
+        text: "Durante la secuencia de arranque del Bravo 12 que ocurre justo depues de pulsar el boton de\"arranque motor\".",
+        options: {
+          A: "Se activa la prelubricación.",
+          B: "Se activa la solenoide de arranque un tiempo maximo de 60 segundos.",
+          C: "La luz de \"listo para el arranque\" parpadea y se activa la prelubricación.",
+          D: "La luz de \"listo para el arranque\" parpadea y se activa la solenoide de arranque un tiempo maximo de 60 segundos."
+        },
+        answer: "C"
+      },
+      {
+        id: 129,
+        unit: "ARRANQUE DEL MOTOR (PRESENTACION CLASDE)",
+        text: "Durante la secuencia de arranque del Bravo 12 en que momento la lampara \"arranque motor\" se queda iluminada.",
+        options: {
+          A: "Al alcanzar las 360RPM.",
+          B: "Al alcanzar las 250RPM.",
+          C: "A los 60 segundos de activarse la solenoide de arranque.",
+          D: "Al activarse la prelubricación."
+        },
+        answer: "B"
+      },
+      {
+        id: 130,
+        unit: "ARRANQUE DEL MOTOR (PRESENTACION CLASDE)",
+        text: "En el Bravo 12 para pasar el control del motor al control de plataforma debemos de seleccionar disponible y remoto.",
+        options: {
+          A: "Verdadero.",
+          B: "Falso."
+        },
+        answer: "B"
+      },
+      {
+        id: 131,
+        unit: "ARRANQUE DEL MOTOR (PRESENTACION CLASDE)",
+        text: "Durante la secuencia de parada en modo local del Bravo 12 que ocurre cuando pulsamos el selector \"parar motor\".",
+        options: {
+          A: "Se cierra el contacto del regulador hasta alcanzar menos de 10RPM y se mantiene cerrado durante 15 segundos mas para garantizar la parada total.",
+          B: "Se cierra el contacto del regulador durante 10 segundos.",
+          C: "Se cierra el contacto del regulador hasta alcanzar menos de 10RPM.",
+          D: "Se cierra el contacto del regulador hasta alcanzar menos de 20RPM y se mantiene cerrado durante 10 segundos mas para garantizar la parada total."
+        },
+        answer: "A"
+      }
+    ];
+
+    /**
+     * Estado de la aplicación
+     */
+    const state = {
+      selectedUnit: "ALL",
+      mode: "study", // "study" | "exam"
+      activeQuestions: [],
+      currentIndex: 0,
+      userAnswers: {}, // { [questionId]: "A" | "B" | "C" | "D" }
+      examSubmitted: false,
+      reviewOnlyErrors: false
+    };
+
+    // Referencias del DOM
+    const dom = {
+      totalBankCount: document.getElementById("total-bank-count"),
+      unitSelect: document.getElementById("unit-select"),
+      modeStudyBtn: document.getElementById("mode-study-btn"),
+      modeExamBtn: document.getElementById("mode-exam-btn"),
+      shuffleBtn: document.getElementById("shuffle-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      toggleGridBtn: document.getElementById("toggle-grid-btn"),
+      finishExamBtn: document.getElementById("finish-exam-btn"),
+      questionGridPanel: document.getElementById("question-grid-panel"),
+      questionGrid: document.getElementById("question-grid"),
+      statusBanner: document.getElementById("status-banner"),
+      questionCard: document.getElementById("question-card"),
+      questionUnitBadge: document.getElementById("question-unit-badge"),
+      questionNumberBadge: document.getElementById("question-number-badge"),
+      questionText: document.getElementById("question-text"),
+      optionsContainer: document.getElementById("options-container"),
+      studyFeedback: document.getElementById("study-feedback"),
+      prevBtn: document.getElementById("prev-btn"),
+      nextBtn: document.getElementById("next-btn"),
+      modeHelperText: document.getElementById("mode-helper-text"),
+      scoreCorrect: document.getElementById("score-correct"),
+      scoreWrong: document.getElementById("score-wrong"),
+      scoreAnswered: document.getElementById("score-answered"),
+      scoreTotal: document.getElementById("score-total"),
+      badgeCorrect: document.getElementById("badge-correct"),
+      badgeWrong: document.getElementById("badge-wrong"),
+      progressLabel: document.getElementById("progress-label"),
+      progressPercent: document.getElementById("progress-percent"),
+      progressBar: document.getElementById("progress-bar"),
+      examResultsPanel: document.getElementById("exam-results-panel"),
+      resultsSubtitle: document.getElementById("results-subtitle"),
+      resultsPercent: document.getElementById("results-percent"),
+      resultsFraction: document.getElementById("results-fraction"),
+      resCorrect: document.getElementById("res-correct"),
+      resWrong: document.getElementById("res-wrong"),
+      resUnanswered: document.getElementById("res-unanswered"),
+      reviewErrorsBtn: document.getElementById("review-errors-btn"),
+      errorsCountLabel: document.getElementById("errors-count-label"),
+      backToTestBtn: document.getElementById("back-to-test-btn"),
+      mistakesList: document.getElementById("mistakes-list")
+    };
+
+    /**
+     * Muestra un mensaje informativo en pantalla (nunca alert/confirm).
+     */
+    function showBanner(message, type = "info") {
+      const styles = {
+        info: "bg-blue-50 text-blue-800 border-blue-200",
+        success: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        warning: "bg-amber-50 text-amber-800 border-amber-200"
+      };
+      dom.statusBanner.className = `rounded-2xl px-4 py-3 text-sm font-medium border ${styles[type] || styles.info}`;
+      dom.statusBanner.textContent = message;
+      dom.statusBanner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      dom.statusBanner.classList.add("hidden");
+    }
+
+    /**
+     * Pobla el selector de unidades contando cuántas preguntas tiene cada una.
+     */
+    function populateUnitSelect() {
+      const counts = {};
+      for (const q of QUESTIONS_BANK) {
+        counts[q.unit] = (counts[q.unit] || 0) + 1;
+      }
+
+      const units = Object.keys(counts);
+      dom.unitSelect.innerHTML = "";
+
+      const allOption = document.createElement("option");
+      allOption.value = "ALL";
+      allOption.textContent = `Todas las preguntas (${QUESTIONS_BANK.length})`;
+      dom.unitSelect.appendChild(allOption);
+
+      for (const unit of units) {
+        const opt = document.createElement("option");
+        opt.value = unit;
+        opt.textContent = `${unit} (${counts[unit]})`;
+        dom.unitSelect.appendChild(opt);
+      }
+    }
+
+    /**
+     * Inicializa o reinicia el conjunto de preguntas según la unidad seleccionada.
+     */
+    function loadQuestionsForUnit(unitKey, shuffle = false) {
+      try {
+        let list = unitKey === "ALL"
+          ? [...QUESTIONS_BANK]
+          : QUESTIONS_BANK.filter(q => q.unit === unitKey);
+
+        if (shuffle) {
+          list = shuffleArray(list);
+        }
+
+        state.selectedUnit = unitKey;
+        state.activeQuestions = list;
+        state.currentIndex = 0;
+        state.userAnswers = {};
+        state.examSubmitted = false;
+        state.reviewOnlyErrors = false;
+
+        dom.examResultsPanel.classList.add("hidden");
+        dom.questionCard.classList.remove("hidden");
+        hideBanner();
+
+        renderAll();
+      } catch (err) {
+        showBanner("Ha ocurrido un error al cargar las preguntas.", "warning");
+        console.error(err);
+      }
+    }
+
+    /**
+     * Algoritmo Fisher-Yates para mezclar preguntas sin mutar el original.
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Calcula estadísticas actuales del conjunto activo.
+     */
+    function getStats() {
+      let correct = 0;
+      let wrong = 0;
+      let answered = 0;
+
+      for (const q of state.activeQuestions) {
+        const chosen = state.userAnswers[q.id];
+        if (chosen) {
+          answered++;
+          if (chosen === q.answer) {
+            correct++;
+          } else {
+            wrong++;
+          }
+        }
+      }
+
+      const total = state.activeQuestions.length;
+      const unanswered = total - answered;
+      const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      return { correct, wrong, answered, unanswered, total, percent };
+    }
+
+    /**
+     * Actualiza la cabecera, progreso y botones de modo.
+     */
+    function updateHeaderAndModeUI() {
+      const stats = getStats();
+      const total = state.activeQuestions.length;
+      const currentPos = total > 0 ? state.currentIndex + 1 : 0;
+      const progressPct = total > 0 ? Math.round((stats.answered / total) * 100) : 0;
+
+      dom.scoreAnswered.textContent = stats.answered;
+      dom.scoreTotal.textContent = total;
+
+      // En modo estudio mostramos aciertos/errores en tiempo real;
+      // en modo examen solo tras corregir (o como respondidas hasta corregir).
+      if (state.mode === "study" || state.examSubmitted) {
+        dom.badgeCorrect.classList.remove("opacity-50");
+        dom.badgeWrong.classList.remove("opacity-50");
+        dom.scoreCorrect.textContent = stats.correct;
+        dom.scoreWrong.textContent = stats.wrong;
+      } else {
+        dom.scoreCorrect.textContent = "—";
+        dom.scoreWrong.textContent = "—";
+        dom.badgeCorrect.classList.add("opacity-50");
+        dom.badgeWrong.classList.add("opacity-50");
+      }
+
+      dom.progressLabel.textContent = `Pregunta ${currentPos} de ${total} · ${stats.answered} respondida${stats.answered === 1 ? "" : "s"}`;
+      dom.progressPercent.textContent = `${progressPct}%`;
+      dom.progressBar.style.width = `${progressPct}%`;
+
+      // Estilo de botones de modo
+      if (state.mode === "study") {
+        dom.modeStudyBtn.className = "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm";
+        dom.modeExamBtn.className = "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        dom.finishExamBtn.classList.add("hidden");
+        dom.modeHelperText.textContent = "Modo Estudio: corrección inmediata al elegir";
+      } else {
+        dom.modeExamBtn.className = "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm";
+        dom.modeStudyBtn.className = "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        dom.finishExamBtn.classList.remove("hidden");
+        dom.modeHelperText.textContent = state.examSubmitted
+          ? "Modo Examen: corregido"
+          : "Modo Examen: responde y pulsa «Corregir examen» al terminar";
+      }
+    }
+
+    /**
+     * Renderiza la pregunta actual y sus opciones.
+     */
+    function renderCurrentQuestion() {
+      const q = state.activeQuestions[state.currentIndex];
+      if (!q) {
+        dom.questionText.textContent = "No hay preguntas disponibles en este filtro.";
+        dom.optionsContainer.innerHTML = "";
+        dom.prevBtn.disabled = true;
+        dom.nextBtn.disabled = true;
+        return;
+      }
+
+      dom.questionUnitBadge.textContent = q.unit;
+      dom.questionNumberBadge.textContent = `Pregunta #${q.id} (${state.currentIndex + 1}/${state.activeQuestions.length})`;
+      dom.questionText.textContent = q.text;
+
+      const selectedOption = state.userAnswers[q.id] || null;
+      const showImmediateFeedback = (state.mode === "study" && selectedOption !== null) || state.examSubmitted;
+
+      dom.optionsContainer.innerHTML = "";
+      const optionKeys = Object.keys(q.options);
+
+      for (const key of optionKeys) {
+        const optionText = q.options[key];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = state.mode === "study" && selectedOption !== null;
+
+        let cardClass = "option-card w-full text-left p-4 rounded-2xl border flex items-start gap-3.5 ";
+        let letterBadgeClass = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ";
+
+        if (showImmediateFeedback) {
+          if (key === q.answer) {
+            cardClass += "bg-emerald-50 border-emerald-400 text-emerald-950 ring-1 ring-emerald-400";
+            letterBadgeClass += "bg-emerald-600 text-white";
+          } else if (key === selectedOption && key !== q.answer) {
+            cardClass += "bg-rose-50 border-rose-400 text-rose-950 ring-1 ring-rose-400";
+            letterBadgeClass += "bg-rose-600 text-white";
+          } else {
+            cardClass += "bg-slate-50/70 border-slate-200 text-slate-500 opacity-80";
+            letterBadgeClass += "bg-slate-200 text-slate-600";
+          }
+        } else {
+          if (key === selectedOption) {
+            cardClass += "bg-blue-50 border-blue-500 text-blue-950 ring-2 ring-blue-500/20 shadow-sm";
+            letterBadgeClass += "bg-blue-600 text-white";
+          } else {
+            cardClass += "bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800";
+            letterBadgeClass += "bg-slate-100 text-slate-700";
+          }
+        }
+
+        btn.className = cardClass;
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = letterBadgeClass;
+        letterSpan.textContent = key;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text-sm sm:text-[15px] leading-relaxed flex-1 font-medium";
+        textSpan.textContent = optionText;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+
+        if (showImmediateFeedback && key === q.answer) {
+          const tag = document.createElement("span");
+          tag.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-600 text-white shrink-0";
+          tag.textContent = "Correcta";
+          btn.appendChild(tag);
+        } else if (showImmediateFeedback && key === selectedOption && key !== q.answer) {
+          const tag = document.createElement("span");
+          tag.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-600 text-white shrink-0";
+          tag.textContent = "Tu elección";
+          btn.appendChild(tag);
+        }
+
+        btn.addEventListener("click", () => handleSelectOption(q.id, key));
+        dom.optionsContainer.appendChild(btn);
+      }
+
+      // Retroalimentación textual
+      if (showImmediateFeedback) {
+        const isCorrect = selectedOption === q.answer;
+        dom.studyFeedback.classList.remove("hidden");
+        if (isCorrect) {
+          dom.studyFeedback.className = "rounded-2xl p-4 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900";
+          dom.studyFeedback.innerHTML = `<div class="font-bold flex items-center gap-1.5"><span>✓</span><span>¡Respuesta correcta!</span></div>`;
+        } else {
+          dom.studyFeedback.className = "rounded-2xl p-4 border text-sm bg-rose-50 border-rose-200 text-rose-900";
+          dom.studyFeedback.innerHTML = `
+            <div class="font-bold flex items-center gap-1.5 mb-1"><span>✕</span><span>Respuesta incorrecta</span></div>
+            <p class="text-xs sm:text-sm">La respuesta correcta es la <strong>${q.answer})</strong> ${escapeHtml(q.options[q.answer])}</p>
+          `;
+        }
+      } else {
+        dom.studyFeedback.classList.add("hidden");
+        dom.studyFeedback.innerHTML = "";
+      }
+
+      dom.prevBtn.disabled = state.currentIndex <= 0;
+      dom.nextBtn.disabled = state.currentIndex >= state.activeQuestions.length - 1;
+    }
+
+    /**
+     * Escapa caracteres HTML básicos para inserciones seguras.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Gestiona la selección de una opción por parte del usuario.
+     */
+    function handleSelectOption(questionId, optionKey) {
+      if (state.mode === "study" && state.userAnswers[questionId]) {
+        return; // Ya corregida en modo estudio
+      }
+      if (state.examSubmitted) {
+        return; // Examen ya corregido
+      }
+
+      state.userAnswers[questionId] = optionKey;
+      renderAll();
+    }
+
+    /**
+     * Renderiza el mapa rápido de preguntas.
+     */
+    function renderQuestionGrid() {
+      dom.questionGrid.innerHTML = "";
+      state.activeQuestions.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const chosen = state.userAnswers[q.id];
+        const isCurrent = idx === state.currentIndex;
+
+        let cls = "h-8 rounded-lg text-xs font-bold border transition flex items-center justify-center ";
+        if (isCurrent) {
+          cls += "ring-2 ring-blue-600 border-blue-600 ";
+        }
+
+        if ((state.mode === "study" && chosen) || state.examSubmitted) {
+          if (!chosen) {
+            cls += "bg-slate-100 text-slate-500 border-slate-200";
+          } else if (chosen === q.answer) {
+            cls += "bg-emerald-100 text-emerald-800 border-emerald-300";
+          } else {
+            cls += "bg-rose-100 text-rose-800 border-rose-300";
+          }
+        } else if (chosen) {
+          cls += "bg-blue-100 text-blue-800 border-blue-300";
+        } else {
+          cls += "bg-white text-slate-600 border-slate-200 hover:bg-slate-50";
+        }
+
+        btn.className = cls;
+        btn.textContent = idx + 1;
+        btn.title = `Pregunta ${idx + 1} (#${q.id})`;
+        btn.addEventListener("click", () => {
+          state.currentIndex = idx;
+          dom.examResultsPanel.classList.add("hidden");
+          dom.questionCard.classList.remove("hidden");
+          renderAll();
+        });
+
+        dom.questionGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * Evalúa y muestra los resultados del modo examen.
+     */
+    function submitExam() {
+      const stats = getStats();
+      state.examSubmitted = true;
+
+      dom.questionCard.classList.add("hidden");
+      dom.examResultsPanel.classList.remove("hidden");
+
+      dom.resultsPercent.textContent = `${stats.percent}%`;
+      dom.resultsFraction.textContent = `${stats.correct} / ${stats.total} aciertos`;
+      dom.resCorrect.textContent = stats.correct;
+      dom.resWrong.textContent = stats.wrong;
+      dom.resUnanswered.textContent = stats.unanswered;
+
+      const mistakes = state.activeQuestions.filter(q => state.userAnswers[q.id] !== q.answer);
+      dom.errorsCountLabel.textContent = mistakes.length;
+      dom.reviewErrorsBtn.disabled = mistakes.length === 0;
+
+      if (stats.percent >= 80) {
+        dom.resultsSubtitle.textContent = "¡Excelente dominio del temario del motor Bravo 12!";
+      } else if (stats.percent >= 50) {
+        dom.resultsSubtitle.textContent = "Buen progreso. Revisa los fallos para afianzar conceptos.";
+      } else {
+        dom.resultsSubtitle.textContent = "Conviene repasar estas unidades y volver a intentarlo.";
+      }
+
+      renderMistakesList(mistakes);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Renderiza la lista detallada de preguntas falladas o sin responder.
+     */
+    function renderMistakesList(mistakes) {
+      dom.mistakesList.innerHTML = "";
+      if (mistakes.length === 0) {
+        dom.mistakesList.innerHTML = `
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-emerald-900 text-sm font-semibold">
+            🎉 ¡Pleno! No has tenido ningún fallo en este conjunto.
+          </div>
+        `;
+        return;
+      }
+
+      const heading = document.createElement("h3");
+      heading.className = "text-sm font-bold uppercase tracking-wider text-slate-500";
+      heading.textContent = `Detalle de fallos y no respondidas (${mistakes.length})`;
+      dom.mistakesList.appendChild(heading);
+
+      mistakes.forEach((q, i) => {
+        const userAns = state.userAnswers[q.id];
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-2.5";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-700">${i + 1}. Pregunta #${q.id}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-semibold">${escapeHtml(q.unit)}</span>
+          </div>
+          <p class="text-sm font-bold text-slate-900">${escapeHtml(q.text)}</p>
+          <div class="text-xs sm:text-sm space-y-1 pt-1">
+            <p class="${userAns ? "text-rose-700" : "text-slate-500"}">
+              <strong>Tu respuesta:</strong> ${userAns ? `${userAns}) ${escapeHtml(q.options[userAns])}` : "Sin responder"}
+            </p>
+            <p class="text-emerald-800">
+              <strong>Correcta:</strong> ${q.answer}) ${escapeHtml(q.options[q.answer])}
+            </p>
+          </div>
+        `;
+
+        dom.mistakesList.appendChild(card);
+      });
+    }
+
+    /**
+     * Filtra el test activo únicamente a las preguntas falladas o sin responder para repasarlas.
+     */
+    function reviewOnlyMistakes() {
+      const mistakes = state.activeQuestions.filter(q => state.userAnswers[q.id] !== q.answer);
+      if (mistakes.length === 0) {
+        showBanner("No hay fallos para repasar.", "success");
+        return;
+      }
+
+      state.activeQuestions = mistakes;
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      state.examSubmitted = false;
+      state.mode = "study";
+      state.reviewOnlyErrors = true;
+
+      dom.examResultsPanel.classList.add("hidden");
+      dom.questionCard.classList.remove("hidden");
+      showBanner(`Modo repaso activado con ${mistakes.length} pregunta${mistakes.length === 1 ? "" : "s"} de tus fallos anteriores.`, "info");
+      renderAll();
+    }
+
+    function renderAll() {
+      updateHeaderAndModeUI();
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    // Event Listeners
+    dom.unitSelect.addEventListener("change", (e) => {
+      loadQuestionsForUnit(e.target.value, false);
+    });
+
+    dom.modeStudyBtn.addEventListener("click", () => {
+      state.mode = "study";
+      state.examSubmitted = false;
+      dom.examResultsPanel.classList.add("hidden");
+      dom.questionCard.classList.remove("hidden");
+      hideBanner();
+      renderAll();
+    });
+
+    dom.modeExamBtn.addEventListener("click", () => {
+      state.mode = "exam";
+      state.examSubmitted = false;
+      dom.examResultsPanel.classList.add("hidden");
+      dom.questionCard.classList.remove("hidden");
+      hideBanner();
+      renderAll();
+    });
+
+    dom.shuffleBtn.addEventListener("click", () => {
+      state.activeQuestions = shuffleArray(state.activeQuestions);
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      state.examSubmitted = false;
+      dom.examResultsPanel.classList.add("hidden");
+      dom.questionCard.classList.remove("hidden");
+      showBanner("Preguntas mezcladas aleatoriamente. Se ha reiniciado el progreso actual.", "info");
+      renderAll();
+    });
+
+    dom.resetBtn.addEventListener("click", () => {
+      loadQuestionsForUnit(state.selectedUnit, false);
+      showBanner("Test restablecido al orden original de la unidad.", "info");
+    });
+
+    dom.toggleGridBtn.addEventListener("click", () => {
+      dom.questionGridPanel.classList.toggle("hidden");
+    });
+
+    dom.finishExamBtn.addEventListener("click", submitExam);
+
+    dom.reviewErrorsBtn.addEventListener("click", reviewOnlyMistakes);
+
+    dom.backToTestBtn.addEventListener("click", () => {
+      dom.examResultsPanel.classList.add("hidden");
+      dom.questionCard.classList.remove("hidden");
+      renderAll();
+    });
+
+    dom.prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderAll();
+      }
+    });
+
+    dom.nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex++;
+        renderAll();
+      }
+    });
+
+    // Atajos de teclado útiles en escritorio (flechas izquierda/derecha)
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "SELECT") return;
+      if (e.key === "ArrowLeft" && !dom.prevBtn.disabled) {
+        dom.prevBtn.click();
+      } else if (e.key === "ArrowRight" && !dom.nextBtn.disabled) {
+        dom.nextBtn.click();
+      }
+    });
+
+    // Arranque inicial
+    dom.totalBankCount.textContent = QUESTIONS_BANK.length;
+    populateUnitSelect();
+    loadQuestionsForUnit("ALL", false);
+  </script>
+</body>
+</html>
